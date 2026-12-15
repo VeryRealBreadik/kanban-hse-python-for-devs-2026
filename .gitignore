@@ -1,0 +1,73 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+
+# Python packaging and distribution
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.template
+!.env.sample
+
+# Ruff
+.ruff_cache/
+
+# pytest
+.pytest_cache/
+
+# Test coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+coverage.json
+
+# Logs and runtime files
+*.log
+*.pid
+*.sock
+
+# Local SQLite databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Redis persistence
+dump.rdb
+appendonly.aof
+appendonly.aof.*
+appendonlydir/
+
+# IDEs and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
