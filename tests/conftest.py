@@ -13,9 +13,7 @@ def migrated_db() -> Generator[str, None, None]:
     sync_database_url = app_config.database.sync_url
     async_database_url = app_config.database.async_url
     config = Config("alembic.ini")
-    config.set_main_option(
-        "sqlalchemy.url", sync_database_url.replace("%", "%%")
-    )
+    config.set_main_option("sqlalchemy.url", sync_database_url.replace("%", "%%"))
 
     command.upgrade(config, "head")
 
