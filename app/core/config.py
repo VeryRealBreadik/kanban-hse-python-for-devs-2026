@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, SecretStr
 
 
 class ConfigNode(BaseModel):
@@ -33,6 +33,16 @@ class ServerConfig(ConfigNode):
         return f"{self.host}:{self.port}"
 
 
+class JWTConfig(ConfigNode):
+    secret_key: SecretStr
+    access_token_expire_minutes: int = 30
+    refresh_token_expire_minutes: int = 360
+
+
+class AppConfig(ConfigNode):
+    jwt: JWTConfig
+
+
 class Config(BaseSettings):
     model_config = SettingsConfigDict(
         extra="forbid",
@@ -42,6 +52,7 @@ class Config(BaseSettings):
 
     database: DatabaseConfig
     server: ServerConfig
+    app: AppConfig
 
 
 config = Config()
