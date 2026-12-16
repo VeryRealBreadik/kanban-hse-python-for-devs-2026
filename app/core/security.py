@@ -19,7 +19,7 @@ def verify_password(password_hash: str, plain_password: str) -> bool:
     return password_hasher.verify(password_hash, plain_password)
 
 
-def create_tokens_pair(account_id: int) -> TokensPairDTO:
+def create_token_pair(account_id: int) -> TokensPairDTO:
     now = datetime.now(tz=timezone.utc)
 
     access_token_payload = {
