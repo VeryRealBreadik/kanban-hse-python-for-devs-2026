@@ -2,11 +2,13 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.exceptions import (
+    AccountNotAssignedToTaskError,
     AccountNotFoundError,
     DuplicateAccountUsernameError,
     InsufficientPermissionsError,
     InvalidAccountPasswordError,
     InvalidRefreshTokenError,
+    TaskNotFoundError,
 )
 
 
@@ -30,6 +32,14 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(
         InvalidRefreshTokenError,
         invalid_refresh_token_error_handler,
+    )
+    app.add_exception_handler(
+        TaskNotFoundError,
+        task_not_found_error_handler,
+    )
+    app.add_exception_handler(
+        AccountNotAssignedToTaskError,
+        account_not_assigned_to_task_error_handler,
     )
 
 
@@ -72,5 +82,21 @@ async def invalid_refresh_token_error_handler(
 ):
     return JSONResponse(
         status_code=401,
+        content={"message": exc.err_message},
+    )
+
+
+async def task_not_found_error_handler(request: Request, exc: TaskNotFoundError):
+    return JSONResponse(
+        status_code=404,
+        content={"message": exc.err_message},
+    )
+
+
+async def account_not_assigned_to_task_error_handler(
+    request: Request, exc: AccountNotAssignedToTaskError
+):
+    return JSONResponse(
+        status_code=404,
         content={"message": exc.err_message},
     )
