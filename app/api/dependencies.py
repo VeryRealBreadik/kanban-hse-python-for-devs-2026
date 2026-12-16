@@ -47,8 +47,11 @@ def get_tasks_repo(session: AsyncSession = Depends(get_session)) -> TasksReposit
 def get_tasks_service(
     session: AsyncSession = Depends(get_session),
     tasks_repo: TasksRepository = Depends(get_tasks_repo),
+    accounts_repo: AccountsRepository = Depends(get_accounts_repo),
 ) -> TasksService:
-    return TasksService(session=session, tasks_repo=tasks_repo)
+    return TasksService(
+        session=session, tasks_repo=tasks_repo, accounts_repo=accounts_repo
+    )
 
 
 bearer_scheme = HTTPBearer(auto_error=False)
