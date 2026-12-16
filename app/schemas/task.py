@@ -3,6 +3,7 @@ from datetime import date, datetime
 from pydantic import BaseModel, Field
 
 from app.db.models import TaskStatus, TaskType
+from app.schemas.account import AccountResponseSchema
 
 
 class TaskResponseSchema(BaseModel):
@@ -13,6 +14,8 @@ class TaskResponseSchema(BaseModel):
     status: TaskStatus
     owner_account_id: int
     created_at: datetime
+
+    assignees: list[AccountResponseSchema]
 
 
 class TaskSearchQuerySchema(BaseModel):
@@ -38,3 +41,11 @@ class TaskInfoUpdateSchema(BaseModel):
 
 class TaskChangeStatusSchema(BaseModel):
     status: TaskStatus
+
+
+class TaskAssignUsersSchema(BaseModel):
+    account_ids: list[int]
+
+
+class TaskUnassignUserSchema(BaseModel):
+    account_id: int
