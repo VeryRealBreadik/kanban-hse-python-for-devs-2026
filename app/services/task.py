@@ -21,7 +21,6 @@ from app.schemas.task import (
     TaskInfoUpdateSchema,
     TaskResponseSchema,
     TaskSearchQuerySchema,
-    TaskUnassignUserSchema,
 )
 
 
@@ -201,7 +200,7 @@ class TasksService:
         )
 
     async def unassign_user_from_task(
-        self, requested_by_id: int, task_id: int, updates: TaskUnassignUserSchema
+        self, requested_by_id: int, task_id: int, account_id: int
     ) -> TaskResponseSchema:
         task = await self.tasks_repo.get_task_by_id(task_id)
         if task is None:
@@ -211,7 +210,7 @@ class TasksService:
                 "Only task's owner can unassign users from it."
             )
 
-        account = await self.accounts_repo.get_account_by_id(updates.account_id)
+        account = await self.accounts_repo.get_account_by_id(account_id)
         if account is None:
             raise AccountNotFoundError("Account with this id does not exist")
         if account not in task.assignees:
