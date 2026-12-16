@@ -19,7 +19,7 @@ class TaskCreateDTO(BaseModel):
     task_type: TaskType = Field(default=TaskType.TASK)
 
 
-class TaskUpdateDTO(BaseModel):
+class TaskInfoUpdateDTO(BaseModel):
     title: str | None = Field(default=None, min_length=4, max_length=200)
     description: str | None = Field(default=None)
     task_type: TaskType | None = Field(default=None)

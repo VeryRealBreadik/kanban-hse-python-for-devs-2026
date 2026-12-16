@@ -3,10 +3,11 @@ from fastapi import APIRouter, Depends, Query
 from app.api.dependencies import get_current_user, get_tasks_service
 from app.db.models import Account
 from app.schemas.task import (
+    TaskChangeStatusSchema,
     TaskCreateSchema,
     TaskResponseSchema,
     TaskSearchQuerySchema,
-    TaskUpdateSchema,
+    TaskInfoUpdateSchema,
 )
 from app.services.task import TasksService
 
@@ -32,9 +33,17 @@ async def create_task(
 ) -> TaskResponseSchema: ...
 
 
-@router.patch("/", response_model=TaskResponseSchema, status_code=200)
-async def update_task(
-    updates: TaskUpdateSchema,
+@router.patch("/info", response_model=TaskResponseSchema, status_code=200)
+async def update_task_info(
+    updates: TaskInfoUpdateSchema,
+    current_user: Account = Depends(get_current_user),
+    tasks_service: TasksService = Depends(get_tasks_service),
+) -> TaskResponseSchema: ...
+
+
+@router.patch("/status", response_model=TaskResponseSchema, status_code=200)
+async def change_task_status(
+    updates: TaskChangeStatusSchema,
     current_user: Account = Depends(get_current_user),
     tasks_service: TasksService = Depends(get_tasks_service),
 ) -> TaskResponseSchema: ...

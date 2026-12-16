@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Task
-from app.dtos.task import TaskCreateDTO, TaskUpdateDTO, TaskSearchQueryDTO
+from app.dtos.task import TaskCreateDTO, TaskInfoUpdateDTO, TaskSearchQueryDTO
 
 
 class TasksRepository:
@@ -14,6 +14,6 @@ class TasksRepository:
 
     def create_task(self, new_task: TaskCreateDTO) -> Task: ...
 
-    def update_task(self, task: Task, updates: TaskUpdateDTO) -> Task: ...
+    def update_task_info(self, task: Task, updates: TaskInfoUpdateDTO) -> Task: ...
 
     async def delete_task(self, task: Task) -> None: ...
