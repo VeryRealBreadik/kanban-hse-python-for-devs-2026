@@ -13,7 +13,17 @@ class TaskSearchQueryDTO(BaseModel):
     status: TaskStatus | None = None
 
 
-class TaskCreateDTO(BaseModel): ...
+class TaskCreateDTO(BaseModel):
+    title: str = Field(min_length=4, max_length=200)
+    description: str | None = Field(default=None)
+    task_type: TaskType = Field(default=TaskType.TASK)
 
 
-class TaskUpdateDTO(BaseModel): ...
+class TaskUpdateDTO(BaseModel):
+    title: str | None = Field(default=None, min_length=4, max_length=200)
+    description: str | None = Field(default=None)
+    task_type: TaskType | None = Field(default=None)
+
+
+class TaskChangeStatusDTO(BaseModel):
+    status: TaskStatus
