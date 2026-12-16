@@ -26,23 +26,23 @@ def create_token_pair(account_id: int) -> TokensPairDTO:
         "sub": str(account_id),
         "type": "access",
         "iat": now,
-        "exp": now + timedelta(minutes=config.app.jwt.jwt_access_token_expire_minutes),
+        "exp": now + timedelta(minutes=config.app.jwt.access_token_expire_minutes),
     }
     refresh_token_payload = {
         "sub": str(account_id),
         "type": "refresh",
         "iat": now,
-        "exp": now + timedelta(minutes=config.app.jwt.jwt_refresh_token_expire_minutes),
+        "exp": now + timedelta(minutes=config.app.jwt.refresh_token_expire_minutes),
     }
 
     encoded_access_token_payload = jwt.encode(
         access_token_payload,
-        config.app.jwt.jwt_secret_key.get_secret_value(),
+        config.app.jwt.secret_key.get_secret_value(),
         algorithm="HS256",
     )
     encoded_refresh_token_payload = jwt.encode(
         refresh_token_payload,
-        config.app.jwt.jwt_secret_key.get_secret_value(),
+        config.app.jwt.secret_key.get_secret_value(),
         algorithm="HS256",
     )
 
@@ -55,7 +55,7 @@ def create_token_pair(account_id: int) -> TokensPairDTO:
 def decode_token(token: str) -> int:
     payload = jwt.decode(
         token,
-        config.app.jwt.jwt_secret_key.get_secret_value(),
+        config.app.jwt.secret_key.get_secret_value(),
         algorithms=["HS256"],
         options={
             "require": ["sub", "type", "iat", "exp"],
