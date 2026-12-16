@@ -503,6 +503,143 @@ class TestTasksRepository:
             updated_task.status,
         ) == (new_task.id, updates.status)
 
+    async def test_repo_assigns_users_to_task(self, db_session: AsyncSession):
+        repo = TasksRepository(session=db_session)
+
+        new_account1 = Account(
+            name="test-name1",
+            surname="test_surname1",
+            username="test-username1",
+            password_hash="some-password-hash1",
+        )
+        new_account2 = Account(
+            name="test-name2",
+            surname="test_surname2",
+            username="test-username2",
+            password_hash="some-password-hash2",
+        )
+        new_account3 = Account(
+            name="test-name3",
+            surname="test_surname3",
+            username="test-username3",
+            password_hash="some-password-hash3",
+        )
+        db_session.add_all([new_account1, new_account2, new_account3])
+        await db_session.flush()
+        await db_session.refresh(new_account1)
+        await db_session.refresh(new_account2)
+        await db_session.refresh(new_account3)
+
+        new_task = Task(
+            title="test-title",
+            created_at=datetime(year=2026, month=12, day=1),
+            task_type=TaskType.TASK,
+            owner_account_id=new_account1.id,
+            status=TaskStatus.TODO,
+        )
+        db_session.add(new_task)
+        await db_session.flush()
+        await db_session.refresh(new_task)
+
+        repo.assign_users_to_task(new_task, [new_account2, new_account3])
+        await db_session.flush()
+        await db_session.refresh(new_task, ["assignees"])
+
+        assert len(new_task.assignees) == 2
+        assert set(new_task.assignees) == {new_account2, new_account3}
+
+    async def test_repo_cannot_assign_same_user_to_task_twice(self, db_session: AsyncSession):
+        repo = TasksRepository(session=db_session)
+
+        new_account1 = Account(
+            name="test-name1",
+            surname="test_surname1",
+            username="test-username1",
+            password_hash="some-password-hash1",
+        )
+        new_account2 = Account(
+            name="test-name2",
+            surname="test_surname2",
+            username="test-username2",
+            password_hash="some-password-hash2",
+        )
+        new_account3 = Account(
+            name="test-name3",
+            surname="test_surname3",
+            username="test-username3",
+            password_hash="some-password-hash3",
+        )
+        db_session.add_all([new_account1, new_account2, new_account3])
+        await db_session.flush()
+        await db_session.refresh(new_account1)
+        await db_session.refresh(new_account2)
+        await db_session.refresh(new_account3)
+
+        new_task = Task(
+            title="test-title",
+            created_at=datetime(year=2026, month=12, day=1),
+            task_type=TaskType.TASK,
+            owner_account_id=new_account1.id,
+            status=TaskStatus.TODO,
+        )
+        db_session.add(new_task)
+        await db_session.flush()
+        await db_session.refresh(new_task)
+        new_task.assignees.append(new_account2)
+
+        repo.assign_users_to_task(new_task, [new_account2])
+        await db_session.flush()
+        await db_session.refresh(new_task, ["assignees"])
+
+        assert len(new_task.assignees) == 1
+        assert set(new_task.assignees) == {new_account2}
+
+    async def test_repo_unassigns_user_from_task(self, db_session: AsyncSession):
+        repo = TasksRepository(session=db_session)
+
+        new_account1 = Account(
+            name="test-name1",
+            surname="test_surname1",
+            username="test-username1",
+            password_hash="some-password-hash1",
+        )
+        new_account2 = Account(
+            name="test-name2",
+            surname="test_surname2",
+            username="test-username2",
+            password_hash="some-password-hash2",
+        )
+        new_account3 = Account(
+            name="test-name3",
+            surname="test_surname3",
+            username="test-username3",
+            password_hash="some-password-hash3",
+        )
+        db_session.add_all([new_account1, new_account2, new_account3])
+        await db_session.flush()
+        await db_session.refresh(new_account1)
+        await db_session.refresh(new_account2)
+        await db_session.refresh(new_account3)
+
+        new_task = Task(
+            title="test-title",
+            created_at=datetime(year=2026, month=12, day=1),
+            task_type=TaskType.TASK,
+            owner_account_id=new_account1.id,
+            status=TaskStatus.TODO,
+        )
+        db_session.add(new_task)
+        await db_session.flush()
+        await db_session.refresh(new_task)
+        new_task.assignees.extend([new_account2, new_account3])
+
+        repo.unassign_user_from_task(new_task, new_account2)
+        await db_session.flush()
+        await db_session.refresh(new_task, ["assignees"])
+
+        assert len(new_task.assignees) == 1
+        assert set(new_task.assignees) == {new_account3}
+
     async def test_repo_deletes_task(self, db_session: AsyncSession):
         repo = TasksRepository(session=db_session)
 
