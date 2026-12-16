@@ -3,7 +3,7 @@ from datetime import datetime, time, timedelta
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Task
+from app.db.models import Account, Task
 from app.dtos.task import (
     TaskChangeStatusDTO,
     TaskCreateDTO,
@@ -62,6 +62,14 @@ class TasksRepository:
         task.status = updates.status
         self.session.add(task)
         return task
+
+    def assign_users_to_task(self, task: Task, accounts: list[Account]) -> None:
+        task.assignees.extend(
+            account for account in accounts if account not in task.assignees
+        )
+
+    def unassign_user_from_task(self, task: Task, account: Account) -> None:
+        task.assignees.remove(account)
 
     async def delete_task(self, task: Task) -> None:
         await self.session.delete(task)
