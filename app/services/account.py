@@ -6,7 +6,6 @@ from app.dtos.account import AccountCreateDTO, AccountUpdatePasswordDTO
 from app.exceptions import (
     AccountNotFoundError,
     DuplicateAccountUsernameError,
-    InsufficientPermissionsError,
 )
 from app.schemas.account import AccountCreateSchema, AccountUpdatePasswordSchema
 from app.schemas.auth import TokenPairResponseSchema

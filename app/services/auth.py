@@ -4,9 +4,17 @@ from argon2.exceptions import VerifyMismatchError
 
 from app.core.security import create_token_pair, decode_token, verify_password
 from app.db.repositories.account import AccountsRepository
-from app.exceptions import AccountNotFoundError, InvalidAccountPasswordError, InvalidRefreshTokenError
+from app.exceptions import (
+    AccountNotFoundError,
+    InvalidAccountPasswordError,
+    InvalidRefreshTokenError,
+)
 from app.schemas.account import AccountResponseSchema
-from app.schemas.auth import AccountLoginSchema, TokenPairResponseSchema, TokenRefreshSchema
+from app.schemas.auth import (
+    AccountLoginSchema,
+    TokenPairResponseSchema,
+    TokenRefreshSchema,
+)
 
 
 class AuthService:
@@ -29,7 +37,9 @@ class AuthService:
         token_pair = create_token_pair(account.id)
         return TokenPairResponseSchema.model_validate(token_pair.model_dump())
 
-    async def refresh(self, refresh_token: TokenRefreshSchema) -> TokenPairResponseSchema:
+    async def refresh(
+        self, refresh_token: TokenRefreshSchema
+    ) -> TokenPairResponseSchema:
         try:
             account_id = decode_token(refresh_token.refresh_token)
         except InvalidTokenError:
