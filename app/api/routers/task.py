@@ -3,11 +3,13 @@ from fastapi import APIRouter, Depends, Query
 from app.api.dependencies import get_current_user, get_tasks_service
 from app.db.models import Account
 from app.schemas.task import (
+    TaskAssignUsersSchema,
     TaskChangeStatusSchema,
     TaskCreateSchema,
     TaskResponseSchema,
     TaskSearchQuerySchema,
     TaskInfoUpdateSchema,
+    TaskUnassignUserSchema,
 )
 from app.services.task import TasksService
 
@@ -53,6 +55,26 @@ async def change_task_status(
     tasks_service: TasksService = Depends(get_tasks_service),
 ) -> TaskResponseSchema:
     return await tasks_service.change_task_status(current_user.id, id, updates)
+
+
+@router.post("/{id}/assignees", response_model=TaskResponseSchema, status_code=201)
+async def assign_users_to_task(
+    id: int,
+    updates: TaskAssignUsersSchema,
+    current_user: Account = Depends(get_current_user),
+    tasks_service: TasksService = Depends(get_tasks_service),
+) -> TaskResponseSchema:
+    return await tasks_service.assign_users_to_task(current_user.id, id, updates)
+
+
+@router.delete("/{id}/assignees", response_model=TaskResponseSchema, status_code=200)
+async def unassign_user_from_task(
+    id: int,
+    updates: TaskUnassignUserSchema,
+    current_user: Account = Depends(get_current_user),
+    tasks_service: TasksService = Depends(get_tasks_service),
+) -> TaskResponseSchema:
+    return await tasks_service.unassign_user_from_task(current_user.id, id, updates)
 
 
 @router.delete("/{id}", status_code=204)
