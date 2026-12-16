@@ -548,7 +548,9 @@ class TestTasksRepository:
         assert len(new_task.assignees) == 2
         assert set(new_task.assignees) == {new_account2, new_account3}
 
-    async def test_repo_cannot_assign_same_user_to_task_twice(self, db_session: AsyncSession):
+    async def test_repo_cannot_assign_same_user_to_task_twice(
+        self, db_session: AsyncSession
+    ):
         repo = TasksRepository(session=db_session)
 
         new_account1 = Account(
