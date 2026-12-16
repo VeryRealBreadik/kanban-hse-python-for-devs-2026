@@ -107,4 +107,5 @@ class Task(Base):
         back_populates="assigned_tasks",
         secondary="accounts_tasks_assignments",
         passive_deletes=True,
+        lazy="selectin",
     )
