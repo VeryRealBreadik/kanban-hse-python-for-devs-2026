@@ -24,10 +24,10 @@ class AuthService:
 
     async def login(self, login_form: AccountLoginSchema) -> TokenPairResponseSchema:
         account = await self.accounts_repo.get_account_by_username(login_form.username)
-        if account is None:
+        if account is None:  # Проверка, существует ли аккаунт
             raise AccountNotFoundError("Account with this id does not exist.")
 
-        try:
+        try:  # Попытка сверки введённого пароля с хранимым в бд хэшем
             verify_password(
                 account.password_hash, login_form.plain_password.get_secret_value()
             )
@@ -40,7 +40,7 @@ class AuthService:
     async def refresh(
         self, refresh_token: TokenRefreshSchema
     ) -> TokenPairResponseSchema:
-        try:
+        try:  # Попытка декодирования токена
             account_id = decode_token(refresh_token.refresh_token)
         except InvalidTokenError:
             raise InvalidRefreshTokenError("Invalid refresh token was provided.")
@@ -50,7 +50,7 @@ class AuthService:
 
     async def me(self, requested_by_id: int) -> AccountResponseSchema:
         account = await self.accounts_repo.get_account_by_id(requested_by_id)
-        if account is None:
+        if account is None:  # Проверка, существует ли аккаунт
             raise AccountNotFoundError("Account with this id does not exist.")
 
         return AccountResponseSchema(

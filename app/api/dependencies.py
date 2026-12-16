@@ -60,11 +60,14 @@ bearer_scheme = HTTPBearer(auto_error=False)
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     accounts_repo: AccountsRepository = Depends(get_accounts_repo),
-) -> Account:
+) -> (
+    Account
+):  # Dependency для получения объекта Account текущего пользователя по предоставленному
+    # в headers access token'у
     credentials_exception = HTTPException(
         status_code=401,
         headers={"WWW-Authenticate": "Bearer"},
-    )
+    )  # Базовая ошибка credentials
 
     if credentials is None:
         raise credentials_exception

@@ -14,7 +14,9 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-config.set_main_option("sqlalchemy.url", app_config.database.sync_url)
+config.set_main_option(
+    "sqlalchemy.url", app_config.database.sync_url
+)  # Использование синхронного драйвера для корректной работы alembic
 
 
 def run_migrations_offline() -> None:

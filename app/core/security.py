@@ -11,15 +11,19 @@ from app.dtos.auth import TokensPairDTO
 password_hasher = PasswordHasher()
 
 
-def get_password_hash(plain_password: str) -> str:
+def get_password_hash(plain_password: str) -> str:  # Функция для хэширования пароля
     return password_hasher.hash(plain_password)
 
 
-def verify_password(password_hash: str, plain_password: str) -> bool:
+def verify_password(
+    password_hash: str, plain_password: str
+) -> bool:  # Функция для проверки соответствия пароля - данному хэшу
     return password_hasher.verify(password_hash, plain_password)
 
 
-def create_token_pair(account_id: int) -> TokensPairDTO:
+def create_token_pair(
+    account_id: int,
+) -> TokensPairDTO:  # Функция для генерации пары access-refresh токенов по id аккаунта
     now = datetime.now(tz=timezone.utc)
 
     access_token_payload = {
@@ -52,7 +56,9 @@ def create_token_pair(account_id: int) -> TokensPairDTO:
     )
 
 
-def decode_token(token: str) -> int:
+def decode_token(
+    token: str,
+) -> int:  # Функция для декодирования токена (access или refresh) и извлечения из него id аккаунта
     payload = jwt.decode(
         token,
         config.app.jwt.secret_key.get_secret_value(),
@@ -62,12 +68,12 @@ def decode_token(token: str) -> int:
         },
     )
 
-    try:
+    try:  # Попытка конвертировать id аккаунта в integer
         account_id = int(payload["sub"])
     except (ValueError, TypeError) as e:
         raise InvalidTokenError() from e
 
-    if account_id <= 0:
+    if account_id <= 0:  # Проверка на невозможное значение id
         raise InvalidTokenError()
 
     return account_id

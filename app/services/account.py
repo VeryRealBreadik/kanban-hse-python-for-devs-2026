@@ -22,7 +22,8 @@ class AccountsService:
         existing_account = await self.accounts_repo.get_account_by_username(
             new_account.username
         )
-        if existing_account is not None:
+        if existing_account is not None:  # Проверка, существует ли уже
+            # аккаунт с введённым юзернеймом
             raise DuplicateAccountUsernameError(
                 "Account with this username already exists."
             )
@@ -48,7 +49,7 @@ class AccountsService:
         new_password: AccountUpdatePasswordSchema,
     ) -> None:
         account = await self.accounts_repo.get_account_by_id(requested_by_id)
-        if account is None:
+        if account is None:  # Проверка, существует ли аккаунт
             raise AccountNotFoundError("Account with this id does not exist.")
 
         updates = AccountUpdatePasswordDTO(

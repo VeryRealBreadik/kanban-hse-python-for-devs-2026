@@ -14,4 +14,4 @@ engine = create_async_engine(
 )
 AsyncSessionMaker = async_sessionmaker(
     bind=engine, autoflush=True, expire_on_commit=False
-)
+)  # Инициализация одного глобального factory для создания сессий к базе данных

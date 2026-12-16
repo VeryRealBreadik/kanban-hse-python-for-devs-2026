@@ -12,7 +12,9 @@ from app.exceptions import (
 )
 
 
-def register_exception_handlers(app: FastAPI) -> None:
+def register_exception_handlers(
+    app: FastAPI,
+) -> None:  # Функция для регистрации всех exception_handlers
     app.add_exception_handler(
         DuplicateAccountUsernameError,
         duplicate_account_username_error_handler,

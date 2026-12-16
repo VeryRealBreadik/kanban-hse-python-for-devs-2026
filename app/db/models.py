@@ -19,10 +19,14 @@ class TaskStatus(StrEnum):
     CANCELLED = "cancelled"
 
 
-def create_sa_enum(enum_class: type[StrEnum]) -> SAEnum:
+def create_sa_enum(
+    enum_class: type[StrEnum],
+) -> SAEnum:  # Вспомогательная функция для удобной генерации SAEnum для типа колонки
     return SAEnum(
         enum_class,
-        values_callable=lambda enum: [item.value for item in enum],
+        values_callable=lambda enum: [
+            item.value for item in enum
+        ],  # Используем значения членов enum, вместо них самих
         native_enum=False,
         create_constraint=True,
         validate_strings=True,
@@ -55,7 +59,9 @@ class Account(Base):
     )
 
 
-class AccountsTasksAssignment(Base):
+class AccountsTasksAssignment(
+    Base
+):  # Вспомогательная таблица для отношения Many-to-Many
     __tablename__ = "accounts_tasks_assignments"
 
     account_id: Mapped[int] = mapped_column(
@@ -107,5 +113,7 @@ class Task(Base):
         back_populates="assigned_tasks",
         secondary="accounts_tasks_assignments",
         passive_deletes=True,
-        lazy="selectin",
+        lazy="selectin",  # Аргумент lazy="selectin" используется для того,
+        # чтобы аттрибут assignees был подгружен к тому моменту, как к нему обратятся,
+        # чтобы избежать ошибки greenlet
     )

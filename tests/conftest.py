@@ -15,7 +15,8 @@ from app.db.models import Account
 
 
 @pytest.fixture(scope="session")
-def migrated_db() -> Generator[str, None, None]:
+def migrated_db() -> Generator[str, None, None]:  # Фикстура для применения
+    # миграций alembic на тестовой бд
     sync_database_url = app_config.database.sync_url
     async_database_url = app_config.database.async_url
     config = Config("alembic.ini")
@@ -38,6 +39,8 @@ async def engine(migrated_db: str) -> AsyncGenerator[AsyncEngine, None]:
 
 @pytest_asyncio.fixture
 async def db_session(engine: AsyncEngine) -> AsyncGenerator[AsyncSession, None]:
+    # Фикстура для получения готовой сессии для тестов. Все изменения в конце
+    # каждого теста - удаляются
     async with engine.connect() as connection:
         transaction = await connection.begin()
 
@@ -53,6 +56,7 @@ async def db_session(engine: AsyncEngine) -> AsyncGenerator[AsyncSession, None]:
 
 @pytest_asyncio.fixture
 async def app(db_session: AsyncSession) -> AsyncGenerator[FastAPI, None]:
+    # Фикстура для подмены обычной сессии на тестовую
     async def override_get_session():
         yield db_session
 
@@ -66,6 +70,7 @@ async def app(db_session: AsyncSession) -> AsyncGenerator[FastAPI, None]:
 
 @pytest_asyncio.fixture
 async def client(app: FastAPI) -> AsyncGenerator[AsyncClient, None]:
+    # Фикстура для получения готового клиента для тестирования API
     async with AsyncClient(
         transport=ASGITransport(app=app),
         base_url="http://127.0.0.1:8080/api/v1",
@@ -118,5 +123,6 @@ def refresh_token(tokens: dict[str, str]) -> str:
 
 
 @pytest.fixture
-def auth_headers(access_token: str) -> dict[str, str]:
+def auth_headers(access_token: str) -> dict[str, str]:  # Фикстура для получения
+    # рабочих хедеров для доступа к защищённым эндпоинтам
     return {"Authorization": f"Bearer {access_token}"}
