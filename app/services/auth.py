@@ -54,6 +54,7 @@ class AuthService:
             raise AccountNotFoundError("Account with this id does not exist.")
 
         return AccountResponseSchema(
+            id=account.id,
             name=account.name,
             surname=account.surname,
             username=account.username,
