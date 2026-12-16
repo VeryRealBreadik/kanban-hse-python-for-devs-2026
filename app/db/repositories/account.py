@@ -16,6 +16,10 @@ class AccountsRepository:
     async def get_account_by_id(self, id: int) -> Account | None:
         return await self.session.get(Account, id)
 
+    async def get_accounts_by_ids(self, ids: list[int]) -> list[Account]:
+        stmt = select(Account).where(Account.id.in_(ids))
+        return (await self.session.execute(stmt)).scalars().all()
+
     async def get_account_by_username(self, username: str) -> Account | None:
         stmt = select(Account).where(Account.username == username)
         return (await self.session.execute(stmt)).scalar_one_or_none()
