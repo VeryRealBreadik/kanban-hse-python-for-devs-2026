@@ -1,11 +1,18 @@
-from datetime import date
+from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
 from app.db.models import TaskStatus, TaskType
 
 
-class TaskResponseSchema(BaseModel): ...
+class TaskResponseSchema(BaseModel):
+    id: int
+    title: str = Field(min_length=4, max_length=200)
+    description: str | None = None
+    task_type: TaskType
+    status: TaskStatus
+    owner_account_id: int
+    created_at: datetime
 
 
 class TaskSearchQuerySchema(BaseModel):
@@ -17,10 +24,16 @@ class TaskSearchQuerySchema(BaseModel):
     status: TaskStatus | None = None
 
 
-class TaskCreateSchema(BaseModel): ...
+class TaskCreateSchema(BaseModel):
+    title: str = Field(min_length=4, max_length=200)
+    description: str | None = None
+    task_type: TaskType = TaskType.TASK
 
 
-class TaskInfoUpdateSchema(BaseModel): ...
+class TaskInfoUpdateSchema(BaseModel):
+    title: str | None = Field(default=None, min_length=4, max_length=200)
+    description: str | None = None
+    task_type: TaskType | None = None
 
 
 class TaskChangeStatusSchema(BaseModel):
