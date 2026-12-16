@@ -133,7 +133,7 @@ class TasksService:
             raise TaskNotFoundError("Task with this id does not exist.")
         if (
             task.owner_account_id != requested_by_id
-            and requested_by_id not in task.assignees
+            and requested_by_id not in [assignee.id for assignee in task.assignees]
         ):
             raise InsufficientPermissionsError(
                 "Only task's owner or assignees can modify its information."
