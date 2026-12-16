@@ -22,7 +22,8 @@ router = APIRouter(
 async def search_tasks(
     search_query: TaskSearchQuerySchema = Query(),
     tasks_service: TasksService = Depends(get_tasks_service),
-) -> list[TaskResponseSchema]: ...
+) -> list[TaskResponseSchema]:
+    return await tasks_service.search_tasks(search_query)
 
 
 @router.post("/", response_model=TaskResponseSchema, status_code=201)
@@ -30,23 +31,28 @@ async def create_task(
     new_task: TaskCreateSchema,
     current_user: Account = Depends(get_current_user),
     tasks_service: TasksService = Depends(get_tasks_service),
-) -> TaskResponseSchema: ...
+) -> TaskResponseSchema:
+    return await tasks_service.create_task(current_user.id, new_task)
 
 
-@router.patch("/info", response_model=TaskResponseSchema, status_code=200)
+@router.patch("/{id}/info", response_model=TaskResponseSchema, status_code=200)
 async def update_task_info(
+    id: int,
     updates: TaskInfoUpdateSchema,
     current_user: Account = Depends(get_current_user),
     tasks_service: TasksService = Depends(get_tasks_service),
-) -> TaskResponseSchema: ...
+) -> TaskResponseSchema:
+    return await tasks_service.update_task_info(current_user.id, id, updates)
 
 
-@router.patch("/status", response_model=TaskResponseSchema, status_code=200)
+@router.patch("/{id}/status", response_model=TaskResponseSchema, status_code=200)
 async def change_task_status(
+    id: int,
     updates: TaskChangeStatusSchema,
     current_user: Account = Depends(get_current_user),
     tasks_service: TasksService = Depends(get_tasks_service),
-) -> TaskResponseSchema: ...
+) -> TaskResponseSchema:
+    return await tasks_service.change_task_status(current_user.id, id, updates)
 
 
 @router.delete("/{id}", status_code=204)
@@ -54,4 +60,5 @@ async def delete_task(
     id: int,
     current_user: Account = Depends(get_current_user),
     tasks_service: TasksService = Depends(get_tasks_service),
-): ...
+):
+    await tasks_service.delete_task(current_user.id, id)
