@@ -9,7 +9,6 @@ from app.schemas.task import (
     TaskResponseSchema,
     TaskSearchQuerySchema,
     TaskInfoUpdateSchema,
-    TaskUnassignUserSchema,
 )
 from app.services.task import TasksService
 
@@ -67,14 +66,16 @@ async def assign_users_to_task(
     return await tasks_service.assign_users_to_task(current_user.id, id, updates)
 
 
-@router.delete("/{id}/assignees", response_model=TaskResponseSchema, status_code=200)
+@router.delete(
+    "/{id}/assignees/{assignee_id}", response_model=TaskResponseSchema, status_code=200
+)
 async def unassign_user_from_task(
     id: int,
-    updates: TaskUnassignUserSchema,
+    assignee_id: int,
     current_user: Account = Depends(get_current_user),
     tasks_service: TasksService = Depends(get_tasks_service),
 ) -> TaskResponseSchema:
-    return await tasks_service.unassign_user_from_task(current_user.id, id, updates)
+    return await tasks_service.unassign_user_from_task(current_user.id, id, assignee_id)
 
 
 @router.delete("/{id}", status_code=204)
